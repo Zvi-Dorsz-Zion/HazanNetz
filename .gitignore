@@ -1,0 +1,12 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+# מפתח החתימה: לגבות בנפרד, לא להעלות
+android/signing/
+*.apk
+גרסאות ישנות/
+.claude/
+# מסמך מקומי, עם נתיבים מהמחשב
+מסמך המשך.md
+__pycache__/

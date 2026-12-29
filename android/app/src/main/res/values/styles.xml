@@ -1,0 +1,13 @@
+<resources>
+    <style name="Main" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/night</item>
+        <item name="android:colorBackground">@color/night</item>
+        <item name="android:colorAccent">@color/dawn</item>
+        <item name="android:colorPrimary">@color/night</item>
+        <item name="android:statusBarColor">@color/night</item>
+        <item name="android:navigationBarColor">@color/night</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35" xmlns:tools="http://schemas.android.com/tools">true</item>
+    </style>
+    <color name="night">#10141C</color>
+    <color name="dawn">#F2A65A</color>
+</resources>
