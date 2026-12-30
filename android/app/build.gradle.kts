@@ -15,8 +15,8 @@ android {
         minSdk = 21
         targetSdk = 35
         // בכל גרסה חדשה להגדיל את versionCode, אחרת הטלפון לא יתקין עדכון
-        versionCode = 6
-        versionName = "0.2.1"
+        versionCode = 7
+        versionName = "0.2.2"
     }
 
     // חתימה קבועה (לגבות! בלי הקובץ אי אפשר להתקין עדכונים)

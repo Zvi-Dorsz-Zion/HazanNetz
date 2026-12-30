@@ -233,6 +233,7 @@ class DisplayScreen(a: MainActivity) : Screen(a) {
     override fun build(): View = page("מסך התפילה") {
         head("מה מוצג")
         add(a.choice(ShowMode.entries.map { it.label }, store.show.ordinal) { store.show = ShowMode.entries[it]; a.refresh() }, 8)
+        if (store.show == ShowMode.BAR) add(a.text("שם הקטע והפס שלו, בלי שעון, בלי ספירה ובלי הודעות על הקצב. הסימון שעל הפס מראה מתי מתחילים לסיים בקול.", 14f, C.SOFT), 8)
         if (store.show == ShowMode.TEXT) {
             head("גודל האותיות")
             add(a.choice(listOf("קטן", "רגיל", "גדול", "גדול מאוד"), store.textSize) { store.textSize = it; a.refresh() }, 8)

@@ -14,7 +14,7 @@ class LiveRun(val profile: Profile, val run: Run, val practice: Boolean)
 /** זמן הנץ של יום אחד. source - מאיפה הגיע; warning - כשזה לא המקור שנבחר. */
 class Netz(val days: Long, val at: Long, val secs: Int, val source: String, val warning: String? = null)
 
-enum class ShowMode(val label: String) { CHAPTERS("ראשי פרקים"), SINGLE("קטע אחד עם סרגל"), TEXT("כל נוסח התפילה") }
+enum class ShowMode(val label: String) { CHAPTERS("ראשי פרקים"), SINGLE("קטע אחד עם סרגל"), TEXT("כל נוסח התפילה"), BAR("רק פס ההתקדמות") }
 
 class Store(private val c: Context) {
     private val sp = c.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -67,7 +67,7 @@ class Store(private val c: Context) {
     // ---- הגדרות
     private fun int(k: String, d: Int) = sp.getInt(k, d)
     private fun put(k: String, v: Int) = sp.edit().putInt(k, v).apply()
-    var show: ShowMode get() = ShowMode.entries[int("show", 0).coerceIn(0, 2)]; set(v) = put("show", v.ordinal)
+    var show: ShowMode get() = ShowMode.entries[int("show", 0).coerceIn(ShowMode.entries.indices)]; set(v) = put("show", v.ordinal)
     /** 0 בלי, 1 בסיום בקול, 2 גם במעבר קטע. */
     var vibrate: Int get() = int("vibrate", 0); set(v) = put("vibrate", v)
     /** 0 כמו המכשיר, 1 נמוכה, 2 נמוכה מאוד. */

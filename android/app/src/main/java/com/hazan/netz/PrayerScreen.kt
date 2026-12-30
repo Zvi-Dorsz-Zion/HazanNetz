@@ -32,6 +32,8 @@ class PrayerScreen(a: MainActivity, private val live: LiveRun) : Screen(a) {
     private val rows = ArrayList<Pair<TextView, TextView>>()
     private var shown = ""
     private var narrow = false
+    /** רק שם הקטע והפס. בלימוד אין פס, ולכן התצוגה רגילה. */
+    private val only get() = store.show == ShowMode.BAR && !run.learning
     private var siddur: SiddurView? = null
     private var lastSeg = -1
     private var lastAloud = false
@@ -50,8 +52,8 @@ class PrayerScreen(a: MainActivity, private val live: LiveRun) : Screen(a) {
         val pad = if (small) 8 else 16
 
         fun LinearLayout.body() {
-            info = a.text("", if (small) 14f else 16f, C.SOFT); add(info)
-            if (!run.learning && !small && !whole) { horizon = Horizon(a); add(horizon!!, 8, h = dp(44)) }
+            info = a.text("", if (small) 14f else 16f, C.SOFT); if (!only) add(info)
+            if (!run.learning && !small && !whole && !only) { horizon = Horizon(a); add(horizon!!, 8, h = dp(44)) }
             if (whole) {
                 // הטקסט מקבל את כל המקום: השם והספירה בשורה אחת
                 name = a.text("", if (small) 17f else 22f, bold = true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }
@@ -68,6 +70,14 @@ class PrayerScreen(a: MainActivity, private val live: LiveRun) : Screen(a) {
                 return
             }
             name = a.text("", if (small) 21f else 30f, bold = true).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END }
+            if (only) {
+                // הספירה וההודעות לא נכנסות למסך. התווית נשארת רק בשביל ההמתנה לנץ
+                label = a.text("", if (small) 15f else 18f, C.SOFT); big = BigTime(a); status = a.text(""); bar = SegBar(a)
+                add(View(a), h = 0, weight = 1f)
+                add(name); add(bar, if (small) 8 else 16, h = dp(if (small) 20 else 32)); add(label, if (small) 4 else 10)
+                add(View(a), h = 0, weight = 1f)
+                return
+            }
             add(name, if (small) 2 else 12)
             label = a.text("", if (small) 15f else 18f, C.SOFT); add(label, if (small) 0 else 2)
             big = BigTime(a)
@@ -186,7 +196,10 @@ class PrayerScreen(a: MainActivity, private val live: LiveRun) : Screen(a) {
 
         if (i >= segs.size) {
             name.show = AMIDA; label.show = if (left > 500) "ממתינים לנץ" else "הגיע הזמן"
-            big.value = Fmt.countdown(left); big.color = C.DAWN; bar.set(1f, -1f); status.show = ""; after?.show = ""
+            big.value = Fmt.countdown(left); big.color = C.DAWN; status.show = ""; after?.show = ""
+            // כשאין ספירה, הפס עצמו מתמלא עד הנץ
+            val end = run.starts[segs.size]
+            bar.set(if (only && run.target > end) (now - end) / (run.target - end).toFloat() else 1f, -1f)
         } else {
             val s = segs[i]
             name.show = s.name
@@ -197,6 +210,7 @@ class PrayerScreen(a: MainActivity, private val live: LiveRun) : Screen(a) {
                 aloudBtn?.visibility = if (s.quiet > 0 && !pos.aloud) View.VISIBLE else View.INVISIBLE
             } else {
                 label.show = when {
+                    only -> ""
                     pos.aloud && s.quiet <= 0 -> "בקול, מסתיים בעוד"
                     pos.aloud -> "עכשיו בקול" + (if (s.cue.isNotEmpty()) ": ${s.cue}" else "") + ". עוד"
                     s.aloud > 0 -> "סיים בקול בעוד"
